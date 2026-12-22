@@ -1,0 +1,80 @@
+name: Feature Request
+description: Suggest a new block, feature, or improvement
+title: "[FEATURE] "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a feature! Please describe what you'd like to see added.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - New Function Block (Control Module)
+        - New Function (Utility)
+        - New Data Type (DUT)
+        - Architecture / Scan Cycle Improvement
+        - PackML / ISA-88 Compliance
+        - CoDeSys OOP (Inheritance, Interfaces)
+        - HMI / Visualization
+        - TIA Portal Port
+        - Documentation
+        - CI / DevEx
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem does this solve? Why is it needed?
+      placeholder: Currently we lack a generic valve control block...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the feature you want
+      placeholder: |
+        Add FB_Valve_Control with:
+        - Schynemakers UDT (typeValve)
+        - States: Closed, Opening, Open, Closing, Fault
+        - Commands: Open, Close, Reset
+        - Feedback monitoring with timeout
+        - Fault latching per DISA pattern
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Other approaches you've considered
+      placeholder: Could extend FB_Motor_Control but valve needs position feedback...
+    validations:
+      required: false
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - Low (nice to have)
+        - Medium (useful for my project)
+        - High (blocking my project)
+        - Critical (safety/compliance)
+    validations:
+      required: true
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: Compliance Requirements
+      options:
+        - label: Must follow Schynemakers 5-part UDT pattern
+        - label: Must follow fault-first execution pattern
+        - label: Must be compatible with 6-layer scan cycle
+        - label: Must include PackML/ISA-88 state mapping
+        - label: Should be pure function (if FC) or fault-first (if FB)
+    validations:
+      required: false

@@ -1,0 +1,39 @@
+# Pre-commit hooks for DISA Library
+# Install: pip install pre-commit && pre-commit install
+# Run manually: pre-commit run --all-files
+
+repos:
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.43.0
+    hooks:
+      - id: markdownlint
+        name: Markdown Lint
+        entry: markdownlint
+        language: node
+        types: [markdown]
+        args: ["--config", ".markdownlint.json"]
+        exclude: ^docs/
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        name: Trim Trailing Whitespace
+      - id: end-of-file-fixer
+        name: Ensure Final Newline
+      - id: check-yaml
+        name: Check YAML Syntax
+      - id: check-json
+        name: Check JSON Syntax
+      - id: check-merge-conflict
+        name: Check Merge Conflicts
+      - id: detect-private-key
+        name: Detect Private Keys
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.3.0
+    hooks:
+      - id: codespell
+        name: Spell Check
+        args: ["--skip", ".git,docs/diagrams,*.pdf,*.agls19", "--ignore-words", ".codespellignore"]
+        exclude: \.(pdf|agls19|st)$

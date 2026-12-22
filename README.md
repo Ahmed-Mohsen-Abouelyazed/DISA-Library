@@ -1,8 +1,23 @@
 # DISA Library — Industrial Automation Control Libraries
 
-> **DISA** = **D**eterministic **I**ndustrial **S**ystems **A**rchitecture
+> **DISA** = **D**eterministic **I**ndustrial **S**oftware **A**rchitecture
+>
+> **A Universal PLC Programming Library for TIA Portal and CoDeSys, that comply with IEC-61131-3, ISA-88, OMAC PackML, OOP, SOLID and Modern Software Engineering Principles. Designed and Built For Scalable, Modular, Reliable Industrial Software Solutions.**
 
-Two complementary IEC 61131-3 control libraries for industrial automation:
+[![CI](https://github.com/Ahmed-Mohsen-Abouelyazed/DISA-Library/actions/workflows/ci.yml/badge.svg)](https://github.com/Ahmed-Mohsen-Abouelyazed/DISA-Library/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Platform: CoDeSys 3.5+](https://img.shields.io/badge/CoDeSys-3.5%2B-blue.svg)](https://www.codesys.com/)
+[![Platform: TIA Portal V19+](https://img.shields.io/badge/TIA%20Portal-V19%2B-blue.svg)](https://new.siemens.com/global/en/products/automation/systems/industrial/plc/tia-portal.html)
+[![Language: IEC 61131-3](https://img.shields.io/badge/IEC%2061131--3-ST%2FLAD%2FSCL-green.svg)](https://www.iec.ch/)
+[![Standard: ISA-88](https://img.shields.io/badge/ISA--88-PackML-orange.svg)](https://www.isa.org/)
+[![Standard: OMAC PackML](https://img.shields.io/badge/OMAC-PackML-orange.svg)](https://www.omac.org/)
+[![Architecture: OOP](https://img.shields.io/badge/Architecture-OOP%20%7C%20SOLID-purple.svg)](https://en.wikipedia.org/wiki/SOLID)
+[![Commits](https://img.shields.io/github/commit-activity/m/Ahmed-Mohsen-Abouelyazed/DISA-Library)](https://github.com/Ahmed-Mohsen-Abouelyazed/DISA-Library/commits/main)
+[![Last Commit](https://img.shields.io/github/last-commit/Ahmed-Mohsen-Abouelyazed/DISA-Library)](https://github.com/Ahmed-Mohsen-Abouelyazed/DISA-Library/commits/main)
+[![Issues](https://img.shields.io/github/issues/Ahmed-Mohsen-Abouelyazed/DISA-Library)](https://github.com/Ahmed-Mohsen-Abouelyazed/DISA-Library/issues)
+[![Stars](https://img.shields.io/github/stars/Ahmed-Mohsen-Abouelyazed/DISA-Library?style=social)](https://github.com/Ahmed-Mohsen-Abouelyazed/DISA-Library/stargazers)
+
+Two complementary **IEC 61131-3** control libraries for industrial automation:
 
 | Library | Platform | Language | Scope |
 |---------|----------|----------|-------|
@@ -11,7 +26,7 @@ Two complementary IEC 61131-3 control libraries for industrial automation:
 
 ---
 
-## Quick Start
+## 🚀 Quick Start
 
 ### CoDeSys Library (`src/coodesys/`)
 ```bash
@@ -38,7 +53,7 @@ Two complementary IEC 61131-3 control libraries for industrial automation:
 
 ---
 
-## Repository Structure
+## 📁 Repository Structure
 
 ```
 DISA-Library/
@@ -47,8 +62,13 @@ DISA-Library/
 ├── GETTING_STARTED.md           # Step-by-step setup for both platforms
 ├── DOCUMENTATION.md             # Detailed block & type documentation
 ├── CHANGELOG.md                 # Version history
+├── CONTRIBUTING.md              # Contribution guide & coding standards
 ├── LICENSE                      # MIT License
 ├── .gitignore
+├── .github/
+│   ├── workflows/ci.yml         # GitHub Actions CI
+│   ├── ISSUE_TEMPLATE/          # Bug report & feature request templates
+│   └── PULL_REQUEST_TEMPLATE/   # PR template with compliance checklist
 ├── src/
 │   ├── coodesys/                # CoDeSys 3.5 library (source .st files)
 │   │   ├── System/              # GVL_System, GVL_Sequence
@@ -71,7 +91,7 @@ DISA-Library/
 
 ---
 
-## Design Principles (Both Libraries)
+## 🎯 Design Principles (Both Libraries)
 
 | Principle | Implementation |
 |-----------|----------------|
@@ -81,10 +101,11 @@ DISA-Library/
 | **Pure Functions** | FCs are stateless; edge detection passed by caller |
 | **ISA-88 / PackML** | State machines follow ISA-88 procedural model; TIA uses PackML 8-state |
 | **Retentive State** | Critical data in `VAR_GLOBAL RETAIN` (GVL/DB) survives power cycle |
+| **OOP / SOLID** | Encapsulation via FB/DUT, Interface segregation, Dependency inversion via GVLs |
 
 ---
 
-## CoDeSys Library — Key Components
+## ⚙️ CoDeSys Library — Key Components
 
 | Block | Type | Purpose |
 |-------|------|---------|
@@ -100,7 +121,7 @@ DISA-Library/
 
 ---
 
-## TIA Library — Key Components
+## 🏭 TIA Library — Key Components
 
 | Block | Type | Purpose |
 |-------|------|---------|
@@ -114,7 +135,7 @@ DISA-Library/
 
 ---
 
-## Requirements
+## 📋 Requirements
 
 | Platform | Version | Notes |
 |----------|---------|-------|
@@ -124,24 +145,53 @@ DISA-Library/
 
 ---
 
-## License
+## 📄 License
 
 MIT License — see [LICENSE](LICENSE)
 
 ---
 
-## Author
+## 👤 Author
 
-**Ahmed** — Industrial Automation Engineer  
+**Ahmed Mohsen Abouelyazed** — Industrial Automation Engineer  
 AUTO-PLC (deterministic PLC codegen) + Triconex HMI  
-Expertise: Siemens TIA, CoDeSys, IEC 61131-3/61511/ISA-88/ISA-18.2
+Expertise: Siemens TIA, CoDeSys, IEC 61131-3/61511/ISA-88/ISA-18.2  
+[GitHub](https://github.com/Ahmed-Mohsen-Abouelyazed) · [LinkedIn](https://www.linkedin.com/in/ahmed-mohsen-abouelyazed/)
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/new-block`)
-3. Follow Schynemakers UDT pattern for new types
-4. Add test cases in `Test/` folder
-5. Submit PR with compile log (0 errors required)
+See [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards, design patterns, and PR process.
+
+**Quick checklist for PRs:**
+- [ ] Compiles in CoDeSys 3.5 SP22+ (0 errors, 0 warnings)
+- [ ] Schynemakers 5-part UDT pattern followed
+- [ ] Fault-first execution in FBs
+- [ ] Pure functions for FCs
+- [ ] TEST_MINIMAL updated
+- [ ] Documentation updated
+- [ ] CHANGELOG.md entry added
+
+---
+
+## 📚 Documentation
+
+| Document | Description |
+|----------|-------------|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Technical architecture, design decisions, patterns |
+| [GETTING_STARTED.md](GETTING_STARTED.md) | Step-by-step setup for CoDeSys & TIA Portal |
+| [DOCUMENTATION.md](DOCUMENTATION.md) | Complete block & type reference |
+| [CHANGELOG.md](CHANGELOG.md) | Version history |
+
+---
+
+## 🐛 Issues & Support
+
+- **Bug Reports**: [Bug Report Template](.github/ISSUE_TEMPLATE/bug_report.yml)
+- **Feature Requests**: [Feature Request Template](.github/ISSUE_TEMPLATE/feature_request.yml)
+- **Discussions**: [GitHub Discussions](https://github.com/Ahmed-Mohsen-Abouelyazed/DISA-Library/discussions)
+
+---
+
+*Built with ⚡ for deterministic industrial automation*

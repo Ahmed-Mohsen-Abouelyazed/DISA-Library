@@ -1,0 +1,87 @@
+name: Bug Report
+description: Report a bug in the DISA Library
+title: "[BUG] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill out the sections below.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: Which library/platform is affected?
+      options:
+        - CoDeSys 3.5 (ST)
+        - TIA Portal V19 (LAD/SCL)
+        - Documentation
+        - CI/Build
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: block
+    attributes:
+      label: Affected Block/Type
+      description: Which function block, function, or data type?
+      options:
+        - FB_PID_Control
+        - FB_Motor_Control
+        - FB_Axis_Control
+        - FB_Batch_Sequence
+        - FB_Coordinator
+        - FB_Mode_Manager
+        - FC_Safety_Logic
+        - FC_Input_Mapping
+        - FC_Output_Mapping
+        - FC_FIFO_Push / FC_FIFO_Pop
+        - GVL_System / GVL_Sequence / GVL_IO_Mapping
+        - PRG_Main_Cycle
+        - typePID / typeMotor / typeAxis / typeBatch
+        - typeSide / typeSideData / typeSequenceMeta
+        - typeMachineStatus / typePartData
+        - typeSensorSignals / typeActuatorCommands
+        - typePIDLoop / typeFIFO
+        - Other / Multiple
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: Clear description of the bug
+      placeholder: What happened? What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal steps to reproduce the issue
+      placeholder: |
+        1. Open CoDeSys project
+        2. Add FB_PID_Control to PRG_Main_Cycle
+        3. Set rCycleTime = 0.05
+        4. Compile -> Error: ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Tool versions and hardware
+      placeholder: |
+        - CoDeSys: 3.5 SP22 Patch 3
+        - PLC: CODESYS Control Win V3 / Siemens S7-1500
+        - OS: Windows 11
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Compile Logs / Screenshots
+      description: Paste relevant compile errors or screenshots
+      render: text
+    validations:
+      required: false

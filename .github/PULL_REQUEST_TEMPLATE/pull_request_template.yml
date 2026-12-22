@@ -1,0 +1,80 @@
+name: Pull Request
+description: Submit changes to the DISA Library
+title: "[PR] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for contributing! Please ensure your PR follows the DISA Library conventions.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist
+      options:
+        - label: Code compiles in CoDeSys 3.5 SP22+ (0 errors, 0 warnings)
+        - label: All new DUTs follow Schynemakers 5-part pattern (FCfg/Sts/Cmd/Par/Flt)
+        - label: All new FBs follow fault-first execution pattern
+        - label: All new FCs are pure functions (no VAR_STAT)
+        - label: Added/updated TEST_MINIMAL or test cases
+        - label: Updated relevant documentation (README, ARCHITECTURE, DOCUMENTATION, CHANGELOG)
+        - label: Added entry to CHANGELOG.md under [Unreleased]
+        - label: No binary files committed (only source .st, .md, .yml)
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Change Type
+      options:
+        - New Function Block
+        - New Function
+        - New Data Type (DUT)
+        - Bug Fix
+        - Documentation
+        - Refactor
+        - CI/Build
+        - TIA Portal Port
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What does this PR do?
+      placeholder: |
+        Add FB_Valve_Control with typeValve DUT...
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: Testing Performed
+      description: How did you verify this works?
+      placeholder: |
+        - Compiled in CoDeSys 3.5 SP22 Patch 3 -> 0 errors
+        - Simulated in Factory I/O -> Valve opens/closes correctly
+        - Fault injection -> Fault latches and resets correctly
+        - TEST_MINIMAL compiles with new DUT
+    validations:
+      required: true
+  - type: textarea
+    id: breaking
+    attributes:
+      label: Breaking Changes
+      description: Any breaking changes? Migration notes?
+      placeholder: |
+        None / This changes typeMotor.Cmd interface - see migration guide
+    validations:
+      required: false
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: DISA Compliance
+      options:
+        - label: Schynemakers 5-part UDT pattern followed
+        - label: Fault-first execution in FBs
+        - label: Pure functions for FCs
+        - label: Compatible with 6-layer scan cycle
+        - label: Retentive strategy documented (if applicable)
+    validations:
+      required: true

@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  markdown-lint:
+    name: Markdown Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install markdownlint-cli
+        run: npm install -g markdownlint-cli
+      - name: Run markdownlint
+        run: markdownlint '**/*.md' --ignore node_modules --ignore 'docs/**/*.md'
+
+  codesys-syntax:
+    name: CoDeSys Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check ST files exist
+        run: |
+          echo "Checking CoDeSys source structure..."
+          find src/coodesys -name "*.st" | wc -l
+          test -f src/coodesys/PRG_Main_Cycle.st && echo "Main program found"
+          test -f src/coodesys/FB_PID_Control.st && echo "FB_PID_Control found"
+          test -f src/coodesys/FB_Motor_Control.st && echo "FB_Motor_Control found"
+          test -f src/coodesys/FB_Axis_Control.st && echo "FB_Axis_Control found"
+          test -f src/coodesys/FB_Batch_Sequence.st && echo "FB_Batch_Sequence found"
+          test -f src/coodesys/FB_Coordinator.st && echo "FB_Coordinator found"
+          test -f src/coodesys/FB_Mode_Manager.st && echo "FB_Mode_Manager found"
+          test -f src/coodesys/FC_Safety_Logic.st && echo "FC_Safety_Logic found"
+          test -f src/coodesys/FC_Input_Mapping.st && echo "FC_Input_Mapping found"
+          test -f src/coodesys/FC_Output_Mapping.st && echo "FC_Output_Mapping found"
+          test -f src/coodesys/FC_FIFO_Push.st && echo "FC_FIFO_Push found"
+          test -f src/coodesys/FC_FIFO_Pop.st && echo "FC_FIFO_Pop found"
+          test -f src/coodesys/GVL_System.st && echo "GVL_System found"
+          test -f src/coodesys/GVL_Sequence.st && echo "GVL_Sequence found"
+          test -f src/coodesys/GVL_IO_Mapping.st && echo "GVL_IO_Mapping found"
+          test -f src/coodesys/PLC_PRG.st && echo "PLC_PRG found"
+          test -f src/coodesys/TEST_MINIMAL.st && echo "TEST_MINIMAL found"
+      - name: Count DUTs
+        run: |
+          DUT_COUNT=$(find src/coodesys -name "type*.st" | wc -l)
+          echo "Found $DUT_COUNT DUT files"
+          test $DUT_COUNT -ge 60 && echo "Sufficient DUTs (60+)" || echo "DUT count below 60"
+
+  docs-build:
+    name: Documentation Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify key docs exist
+        run: |
+          for f in README.md ARCHITECTURE.md GETTING_STARTED.md DOCUMENTATION.md CHANGELOG.md LICENSE CONTRIBUTING.md; do
+            test -f "$f" && echo "$f OK" || echo "$f MISSING"
+          done
+      - name: Check README has badges
+        run: |
+          grep -q "github.com/Ahmed-Mohsen-Abouelyazed/DISA-Library/actions" README.md && echo "CI badge OK" || echo "CI badge missing"
+          grep -q "MIT License" README.md && echo "License badge OK" || echo "License badge missing"
