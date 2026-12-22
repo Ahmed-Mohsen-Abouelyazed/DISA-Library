@@ -1,0 +1,58 @@
+# DISA Library .gitignore
+
+# CoDeSys project files
+*.project
+*.projectarchive
+*.compileinfo
+*.bootinfo
+*.precompilecache
+*.opt
+*.log
+*.bak
+
+# TIA Portal project files
+*.ap19
+*.ap20
+*.ap21
+*.als19
+*.als20
+*.als21
+*.zap19
+*.zap20
+*.zap21
+
+# Compiled libraries
+*.library
+*.agls19
+*.agls20
+*.al15
+*.al19
+
+# Build artifacts
+build/
+dist/
+*.compiled
+*.compiled-library
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# OS
+*.tmp
+*.temp
+*.cache
+
+# Simulation
+simulation/
+trace/
+watch/
+
+# Local configuration
+local.conf
+user.conf
