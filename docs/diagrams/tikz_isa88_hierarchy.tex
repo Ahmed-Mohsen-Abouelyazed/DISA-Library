@@ -1,0 +1,148 @@
+% ISA-88 Hierarchy Diagram for DISA Library
+% Compile with: xelatex tikz_isa88_hierarchy.tex
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes,arrows.meta,fit,backgrounds,calc}
+
+% DISA Color Palette
+\definecolor{disaBlue}{HTML}{1565C0}
+\definecolor{disaRed}{HTML}{C62828}
+\definecolor{disaOrange}{HTML}{EF6C00}
+\definecolor{disaGreen}{HTML}{2E7D32}
+\definecolor{disaPurple}{HTML}{6A1B9A}
+\definecolor{disaGray}{HTML}{37474F}
+\definecolor{disaLightBlue}{HTML}{E3F2FD}
+\definecolor{disaLightRed}{HTML}{FFEBEE}
+\definecolor{disaLightOrange}{HTML}{FFF3E0}
+\definecolor{disaLightGreen}{HTML}{E8F5E9}
+\definecolor{disaLightPurple}{HTML}{F3E5F5}
+\definecolor{disaLightGray}{HTML}{ECEFF1}
+
+\begin{document}
+\begin{tikzpicture}[
+    node distance=8mm and 12mm,
+    box/.style={
+        rectangle, rounded corners=4pt,
+        draw, thick, minimum height=18mm, minimum width=38mm,
+        font=\sffamily\small, align=center,
+        inner sep=4pt
+    },
+    unit/.style={box, fill=disaLightBlue, draw=disaBlue},
+    eqmod/.style={box, fill=disaLightGreen, draw=disaGreen},
+    ctrlmod/.style={box, fill=disaLightOrange, draw=disaOrange},
+    label/.style={font=\sffamily\bfseries\large, text=disaGray},
+    arrow/.style={-Stealth, thick, draw=disaGray},
+    dashedarrow/.style={arrow, dashed},
+]
+
+% ===== UNIT LEVEL =====
+\node[unit, label=above:{UNIT}] (unit) {
+    \textbf{Production Line Unit}\\[2pt]
+    \textit{(Physical boundary)}\\[4pt]
+    \texttt{PRG\_Main\_Cycle}\\
+    \texttt{GVL\_System (RETAIN)}\\
+    \texttt{GVL\_Sequence (RETAIN)}\\
+    \texttt{GVL\_IO\_Mapping (RETAIN)}
+};
+
+% ===== EQUIPMENT MODULES =====
+\node[eqmod, below left=of unit, xshift=-15mm] (eqm1) {
+    \textbf{Side A Equipment Module}\\[2pt]
+    \textit{(Sorting + Transfer)}\\[4pt]
+    \texttt{FB\_SideA\_Sequence}\\
+    \texttt{typeSideData}\\
+    \texttt{typePartData[10] (FIFO)}\\
+    \texttt{FB\_Motor\_Control (Conv A)}\\
+    \texttt{FB\_Motor\_Control (Diverter A)}
+};
+
+\node[eqmod, below right=of unit, xshift=15mm] (eqm2) {
+    \textbf{Side B Equipment Module}\\[2pt]
+    \textit{(Sorting + Transfer)}\\[4pt]
+    \texttt{FB\_SideB\_Sequence}\\
+    \texttt{typeSideData}\\
+    \texttt{typePartData[10] (FIFO)}\\
+    \texttt{FB\_Motor\_Control (Conv B)}\\
+    \texttt{FB\_Motor\_Control (Diverter B)}
+};
+
+% ===== CONTROL MODULES (shared) =====
+\node[ctrlmod, below=of eqm1, yshift=-8mm] (cm1) {
+    \textbf{Coordinator Control Module}\\[2pt]
+    \textit{(Dual-side arbitration)}\\[4pt]
+    \texttt{FB\_Coordinator}\\
+    \texttt{typeSide (Cmd/Sts/Flt)}\\
+    \texttt{Deviant detection}\\
+    \texttt{Pallet handoff logic}
+};
+
+\node[ctrlmod, right=of cm1, xshift=15mm] (cm2) {
+    \textbf{Mode Manager Control Module}\\[2pt]
+    \textit{(Auto/Manual gating)}\\[4pt]
+    \texttt{FB\_Mode\_Manager}\\
+    \texttt{typeMachineStatus}\\
+    \texttt{Step counter}\\
+    \texttt{Mode transitions}
+};
+
+\node[ctrlmod, right=of cm2, xshift=15mm] (cm3) {
+    \textbf{Safety Control Module}\\[2pt]
+    \textit{(E-stop, interlocks)}\\[4pt]
+    \texttt{FC\_Safety\_Logic}\\
+    \texttt{typeSensorSignals}\\
+    \texttt{typeActuatorCommands}\\
+    \texttt{1Hz/5Hz heartbeat}
+};
+
+\node[ctrlmod, left=of cm1, xshift=-15mm] (cm4) {
+    \textbf{PID Control Module}\\[2pt]
+    \textit{(Process loops)}\\[4pt]
+    \texttt{FB\_PID\_Control}\\
+    \texttt{typePID (FCfg/Sts/Cmd/Par/Flt)}\\
+    \texttt{Anti-windup}\\
+    \texttt{Auto-tune ready}
+};
+
+\node[ctrlmod, left=of cm4, xshift=-15mm] (cm5) {
+    \textbf{Batch Control Module}\\[2pt]
+    \textit{(ISA-88 sequences)}\\[4pt]
+    \texttt{FB\_Batch\_Sequence}\\
+    \texttt{typeBatch (10 states)}\\
+    \texttt{typeSequenceMeta}\\
+    \texttt{Recipe params}
+};
+
+% ===== CONNECTIONS =====
+\draw[arrow] (unit.south west) -- (eqm1.north);
+\draw[arrow] (unit.south east) -- (eqm2.north);
+
+\draw[arrow] (eqm1.south west) -- (cm4.north);
+\draw[arrow] (eqm1.south) -- (cm1.north west);
+\draw[arrow] (eqm1.south east) -- (cm2.north west);
+
+\draw[arrow] (eqm2.south west) -- (cm2.north east);
+\draw[arrow] (eqm2.south) -- (cm1.north east);
+\draw[arrow] (eqm2.south east) -- (cm5.north);
+
+\draw[dashedarrow] (cm1) -- (cm2);
+\draw[dashedarrow] (cm2) -- (cm3);
+\draw[dashedarrow] (cm3) -- (cm4);
+\draw[dashedarrow] (cm4) -- (cm5);
+
+% ===== LEGEND =====
+\begin{scope}[shift={(-10,-10)}]
+\node[label, anchor=west] at (0,0) {ISA-88 Hierarchy Mapping};
+\node[unit, anchor=north west, minimum height=8mm, minimum width=30mm, font=\sffamily\tiny] (lu) at (0,-8) {Unit: PRG\_Main\_Cycle, GVLs};
+\node[eqmod, anchor=north west, minimum height=8mm, minimum width=30mm, font=\sffamily\tiny] (leq) at (0,-18) {Equipment Module: Side A/B Sequence};
+\node[ctrlmod, anchor=north west, minimum height=8mm, minimum width=30mm, font=\sffamily\tiny] (lc) at (0,-28) {Control Module: FB\_* / FC\_* + type*};
+\end{scope}
+
+% ===== ANNOTATIONS =====
+\node[font=\sffamily\scriptsize, text=disaGray, align=left] at ($(unit.north)+(0,1.2)$) {
+    \textbf{DISA Library --- ISA-88 Structural Hierarchy}\\[2pt]
+    Unit $\rightarrow$ Equipment Modules $\rightarrow$ Control Modules\\[2pt]
+    Each level encapsulates the one below; data flows via Schynemakers UDTs
+};
+
+\end{tikzpicture}
+\end{document}

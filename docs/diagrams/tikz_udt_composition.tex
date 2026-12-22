@@ -1,0 +1,157 @@
+% Schynemakers 5-Part UDT Composition Diagram
+% Compile with: xelatex tikz_udt_composition.tex
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes,arrows.meta,fit,backgrounds,calc,matrix}
+
+% DISA Color Palette
+\definecolor{disaBlue}{HTML}{1565C0}
+\definecolor{disaRed}{HTML}{C62828}
+\definecolor{disaOrange}{HTML}{EF6C00}
+\definecolor{disaGreen}{HTML}{2E7D32}
+\definecolor{disaPurple}{HTML}{6A1B9A}
+\definecolor{disaGray}{HTML}{37474F}
+\definecolor{disaLightBlue}{HTML}{E3F2FD}
+\definecolor{disaLightRed}{HTML}{FFEBEE}
+\definecolor{disaLightOrange}{HTML}{FFF3E0}
+\definecolor{disaLightGreen}{HTML}{E8F5E9}
+\definecolor{disaLightPurple}{HTML}{F3E5F5}
+\definecolor{disaLightGray}{HTML}{ECEFF1}
+
+% Member styles
+\tikzset{
+    partbox/.style={
+        rectangle, rounded corners=3pt,
+        draw, thick, minimum height=14mm, minimum width=32mm,
+        font=\sffamily\small, align=left,
+        inner sep=3pt
+    },
+    fc/.style={partbox, fill=disaLightBlue, draw=disaBlue},
+    sts/.style={partbox, fill=disaLightGreen, draw=disaGreen},
+    cmd/.style={partbox, fill=disaLightOrange, draw=disaOrange},
+    par/.style={partbox, fill=disaLightPurple, draw=disaPurple},
+    flt/.style={partbox, fill=disaLightRed, draw=disaRed},
+    container/.style={
+        rectangle, rounded corners=6pt,
+        draw=disaGray, thick, dashed,
+        inner sep=6pt
+    },
+    member/.style={font=\ttfamily\scriptsize, text=disaGray},
+    mlabel/.style={font=\sffamily\bfseries\small},
+    arrow/.style={-Stealth, thick, draw=disaGray},
+    dashedarrow/.style={arrow, dashed},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 8mm]
+
+% ===== CONTAINER =====
+\node[container, fit=(fc)(sts)(cmd)(par)(flt), label={[mlabel, text=disaBlue, anchor=north west]above left:UDT typeModule}] (container) {};
+
+% ===== 5 PARTS =====
+\node[fc] (fc) {
+    \textbf{FCfg --- Configuration}\\[4pt]
+    \textit{Engineering-time, rarely changes}\\[4pt]
+    \member rKp := 1.0;\\
+    \member rKi := 0.1;\\
+    \member rKd := 0.0;\\
+    \member tSample := T\#50ms;\\
+    \member bDirectActing := TRUE;\\
+    \member rOutMin := 0.0;\\
+    \member rOutMax := 100.0;
+};
+
+\node[sts, right=of fc] (sts) {
+    \textbf{Sts --- Status}\\[4pt]
+    \textit{Runtime, read-only for HMI}\\[4pt]
+    \member xEnabled := FALSE;\\
+    \member xRunning := FALSE;\\
+    \member rPV := 0.0;\\
+    \member rSP := 0.0;\\
+    \member rOut := 0.0;\\
+    \member rError := 0.0;\\
+    \member nState := 0;
+};
+
+\node[cmd, below=of fc] (cmd) {
+    \textbf{Cmd --- Command}\\[4pt]
+    \textit{Operator/sequence writes}\\[4pt]
+    \member xEnable := FALSE;\\
+    \member xDisable := FALSE;\\
+    \member xReset := FALSE;\\
+    \member rSP := 0.0;\\
+    \member xTrack := FALSE;\\
+    \member rTrackVal := 0.0;
+};
+
+\node[par, right=of cmd] (par) {
+    \textbf{Par --- Parameter}\\[4pt]
+    \textit{Operator-tunable, persisted}\\[4pt]
+    \member rGain := 1.0;\\
+    \member rIntegralTime := 10.0;\\
+    \member rDerivativeTime := 0.0;\\
+    \member rDeadband := 0.0;\\
+    \member rRateLimit := 100.0;
+};
+
+\node[flt, below=of cmd] (flt) {
+    \textbf{Flt --- Fault}\\[4pt]
+    \textit{Always present, fault-first}\\[4pt]
+    \member xFaultActive := FALSE;\\
+    \member nFaultID := 0;\\
+    \member tFaultTime := DT\#1970-1-1-0:0:0;\\
+    \member sFaultMsg := '';\\
+    \member nSeverity := 0;
+};
+
+% ===== FLOW ARROWS =====
+\draw[dashedarrow] (fc.east) -- node[above, font=\sffamily\scriptsize, text=disaGray] {read-only} (sts.west);
+\draw[arrow] (cmd.east) -- node[above, font=\sffamily\scriptsize, text=disaGray] {write} (par.west);
+\draw[arrow] (fc.south) -- node[left, font=\sffamily\scriptsize, text=disaGray] {configures} (cmd.north);
+\draw[arrow] (par.south) -- node[left, font=\sffamily\scriptsize, text=disaGray] {tunes} (flt.north);
+\draw[arrow, draw=disaRed, very thick] (flt.north) -- node[left, font=\sffamily\scriptsize, text=disaRed] {FAULT FIRST} (cmd.south);
+
+% ===== USAGE IN FB =====
+\node[container, fit=(fbin), label={[mlabel, text=disaGreen, anchor=north west]above left:FB\_ModuleName}, below=of flt, yshift=-10mm] (fbcontainer) {};
+\node[partbox, fill=disaLightGray, draw=disaGray, minimum height=22mm, minimum width=70mm] (fbin) at (fbcontainer.center) {
+    \textbf{VAR\_IN\_OUT}\\
+    \member stModule : typeModule;\\[6pt]
+    \textbf{VAR\_STAT}\\
+    \member stat\_r\_integral : REAL := 0.0;\\
+    \member stat\_r\_prevError : REAL := 0.0;\\
+    \member stat\_b\_firstScan : BOOL := TRUE;\\[6pt]
+    \textbf{CODE (Fault-First)}\\
+    \member IF stModule.Flt.FaultActive THEN\\
+    \member \quad (* Safe state *)\\
+    \member \quad stModule.Cmd.Enable := FALSE;\\
+    \member \quad stModule.Sts.Enabled := FALSE;\\
+    \member ELSE\\
+    \member \quad (* Normal PID *)\\
+    \member END\_IF;
+};
+
+% ===== ARROWS TO FB =====
+\draw[arrow] (fc.south) -- (fbin.north);
+\draw[arrow] (sts.south) -- (fbin.north);
+\draw[arrow] (cmd.south) -- (fbin.north);
+\draw[arrow] (par.south) -- (fbin.north);
+\draw[arrow, draw=disaRed, very thick] (flt.south) -- (fbin.north);
+
+% ===== TITLE =====
+\node[font=\sffamily\bfseries\large, text=disaGray, align=center] at ($(container.north)+(0,1.2)$) {
+    \textbf{Schynemakers 5-Part UDT Pattern}\\[2pt]
+    Every DISA Control Module uses this exact structure
+};
+
+% ===== LEGEND =====
+\begin{scope}[shift={(-12,-8)}]
+\node[mlabel, anchor=west] at (0,0) {Part Roles:};
+\node[fc, anchor=north west, minimum height=6mm, minimum width=22mm, font=\sffamily\tiny] (lfc) at (0,-6) {FCfg: Config (eng-time)};
+\node[sts, anchor=north west, minimum height=6mm, minimum width=22mm, font=\sffamily\tiny] (lsts) at (0,-13) {Sts: Status (HMI read)};
+\node[cmd, anchor=north west, minimum height=6mm, minimum width=22mm, font=\sffamily\tiny] (lcmd) at (0,-20) {Cmd: Commands (write)};
+\node[par, anchor=north west, minimum height=6mm, minimum width=22mm, font=\sffamily\tiny] (lpar) at (0,-27) {Par: Parameters (tune)};
+\node[flt, anchor=north west, minimum height=6mm, minimum width=22mm, font=\sffamily\tiny] (lflt) at (0,-34) {Flt: Faults (always)};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

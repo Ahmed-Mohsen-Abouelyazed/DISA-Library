@@ -1,0 +1,179 @@
+% Retentive Strategy Diagram
+% Compile with: xelatex tikz_retentive_strategy.tex
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes,arrows.meta,fit,backgrounds,calc,matrix}
+
+% DISA Color Palette
+\definecolor{disaBlue}{HTML}{1565C0}
+\definecolor{disaRed}{HTML}{C62828}
+\definecolor{disaOrange}{HTML}{EF6C00}
+\definecolor{disaGreen}{HTML}{2E7D32}
+\definecolor{disaPurple}{HTML}{6A1B9A}
+\definecolor{disaGray}{HTML}{37474F}
+\definecolor{disaLightBlue}{HTML}{E3F2FD}
+\definecolor{disaLightRed}{HTML}{FFEBEE}
+\definecolor{disaLightOrange}{HTML}{FFF3E0}
+\definecolor{disaLightGreen}{HTML}{E8F5E9}
+\definecolor{disaLightPurple}{HTML}{F3E5F5}
+\definecolor{disaLightGray}{HTML}{ECEFF1}
+
+\tikzset{
+    box/.style={
+        rectangle, rounded corners=4pt,
+        draw, thick, minimum height=16mm, minimum width=36mm,
+        font=\sffamily\small, align=center,
+        inner sep=4pt
+    },
+    gvl/.style={box, fill=disaLightBlue, draw=disaBlue},
+    fbvar/.style={box, fill=disaLightOrange, draw=disaOrange},
+    db/.style={box, fill=disaLightGreen, draw=disaGreen},
+    nonret/.style={box, fill=disaLightRed, draw=disaRed, dashed},
+    label/.style={font=\sffamily\bfseries\small, text=disaGray},
+    arrow/.style={-Stealth, thick, draw=disaGray},
+    bidir/.style={arrow, bend left=15},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=10mm and 12mm]
+
+% ===== CODeSys SIDE =====
+\node[label, text=disaBlue] at (-6, 6) {\textbf{CoDeSys (GVL RETAIN)}};
+
+\node[gvl] (gvl_sys) {
+    \textbf{GVL\_System (RETAIN)}\\[4pt]
+    \member xSystemReady\\
+    \member xEStopActive\\
+    \member xAutoMode\\
+    \member nBoxCounter\\
+    \member tCycleTime\\
+    \member tCycleTimeMax\\
+    \member xSystemFault
+};
+
+\node[gvl, right=of gvl_sys] (gvl_seq) {
+    \textbf{GVL\_Sequence (RETAIN)}\\[4pt]
+    \member nPackMLState\\
+    \member nPrevPackMLState\\
+    \member xStartCmd\\
+    \member xStopCmd\\
+    \member xHoldCmd\\
+    \member nActiveSide\\
+    \member stFIFO[10]
+};
+
+\node[gvl, right=of gvl_seq] (gvl_io) {
+    \textbf{GVL\_IO\_Mapping (RETAIN)}\\[4pt]
+    \member xDI_EStop\\
+    \member xDI_Start\\
+    \member xDI_Stop\\
+    \member xDO_Ready\\
+    \member xDO_Fault\\
+    \member rAI_Temp[4]\\
+    \member rAO_Valve[4]
+};
+
+\node[fbvar, below=of gvl_sys, yshift=-6mm] (fb_pid) {
+    \textbf{FB\_PID\_Control (VAR\_STAT)}\\[4pt]
+    \member stat\_r\_integral\\
+    \member stat\_r\_prevError\\
+    \member stat\_r\_prevPV\\
+    \member stat\_b\_firstScan\\
+    \textit{(cycle-to-cycle only)}
+};
+
+\node[fbvar, below=of gvl_seq] (fb_batch) {
+    \textbf{FB\_Batch\_Sequence (VAR\_STAT)}\\[4pt]
+    \member stat\_r\_state (99=Fault)\\
+    \member stat\_n\_step\\
+    \member stat\_t\_stepTimer\\
+    \member stat\_b\_firstScan\\
+    \textit{(cycle-to-cycle only)}
+};
+
+\node[fbvar, below=of gvl_io] (fb_coord) {
+    \textbf{FB\_Coordinator (VAR\_STAT)}\\[4pt]
+    \member stat\_r\_state\\
+    \member stat\_n\_activeSide\\
+    \member stat\_b\_deviant\\
+    \member stat\_b\_firstScan\\
+    \textit{(cycle-to-cycle only)}
+};
+
+% ===== POWER CYCLE =====
+\node[nonret, left=of gvl_sys, xshift=-25mm, yshift=-10mm] (power) {
+    \textbf{POWER CYCLE}\\[4pt]
+    \textit{24V off $\rightarrow$ on}
+};
+
+\node[nonret, right=of gvl_io, xshift=25mm, yshift=-10mm] (plc_restart) {
+    \textbf{PLC RESTART}\\[4pt]
+    \textit{Warm / Cold start}
+};
+
+% ===== TIA PORTAL SIDE =====
+\node[label, text=disaGreen] at (9, -14) {\textbf{TIA Portal (DB RETAIN)}};
+
+\node[db, below=of gvl_sys, yshift=-30mm] (db_io) {
+    \textbf{DB\_IO\_Mapping (RETAIN)}\\[4pt]
+    \member xDI_EStop\\
+    \member xDI_Start_NC\\
+    \member xDI_Stop_NC\\
+    \member xDO_Conv_A\\
+    \member xDO_Diverter_A\\
+    \member xDO_Ready_Lamp\\
+    \member xDO_Fault_Lamp
+};
+
+\node[db, right=of db_io] (db_seq) {
+    \textbf{DB\_Sequence (RETAIN)}\\[4pt]
+    \member nPackMLState\\
+    \member nPrevState\\
+    \member stFIFO[10]\\
+    \member nBoxCount\\
+    \member xSideA_Active\\
+    \member xSideB_Active
+};
+
+\node[db, right=of db_seq] (db_sys) {
+    \textbf{DB\_System (RETAIN)}\\[4pt]
+    \member xSystemReady\\
+    \member xAutoMode\\
+    \member nTotalBoxes\\
+    \member xEStopLatched\\
+    \member xSafetyOK
+};
+
+% ===== ARROWS =====
+\draw[bidir] (gvl_sys) -- node[above, font=\sffamily\scriptsize, text=disaGray] {RETAIN} (gvl_seq);
+\draw[bidir] (gvl_seq) -- node[above, font=\sffamily\scriptsize, text=disaGray] {RETAIN} (gvl_io);
+
+\draw[arrow] (power) -- node[above, font=\sffamily\scriptsize, text=disaGray] {Survives} (gvl_sys);
+\draw[arrow] (gvl_sys) -- node[above, font=\sffamily\scriptsize, text=disaGray] {Survives} (plc_restart);
+
+\draw[arrow] (fb_pid.north) -- node[left, font=\sffamily\scriptsize, text=disaGray] {reads/writes} (gvl_sys.south);
+\draw[arrow] (fb_batch.north) -- node[left, font=\sffamily\scriptsize, text=disaGray] {reads/writes} (gvl_seq.south);
+\draw[arrow] (fb_coord.north) -- node[left, font=\sffamily\scriptsize, text=disaGray] {reads/writes} (gvl_io.south);
+
+\draw[arrow, dashed] (gvl_sys) -- node[above, font=\sffamily\scriptsize, text=disaGray] {maps to} (db_sys);
+\draw[arrow, dashed] (gvl_seq) -- node[above, font=\sffamily\scriptsize, text=disaGray] {maps to} (db_seq);
+\draw[arrow, dashed] (gvl_io) -- node[above, font=\sffamily\scriptsize, text=disaGray] {maps to} (db_io);
+
+% ===== LEGEND =====
+\begin{scope}[shift={(-12, -8)}]
+\node[label, anchor=west] at (0,0) {Retentive Strategy:};
+\node[gvl, anchor=north west, minimum height=6mm, minimum width=28mm, font=\sffamily\tiny] (lg1) at (0,-6) {GVL RETAIN: Survives power cycle};
+\node[fbvar, anchor=north west, minimum height=6mm, minimum width=28mm, font=\sffamily\tiny] (lg2) at (0,-13) {FB VAR\_STAT: Cycle-to-cycle only};
+\node[db, anchor=north west, minimum height=6mm, minimum width=28mm, font=\sffamily\tiny] (lg3) at (0,-20) {DB RETAIN: Survives power cycle};
+\node[nonret, anchor=north west, minimum height=6mm, minimum width=28mm, font=\sffamily\tiny] (lg4) at (0,-27) {Non-retain: Lost on restart};
+\end{scope}
+
+% ===== TITLE =====
+\node[font=\sffamily\bfseries\large, text=disaGray, align=center] at (3, 7.5) {
+    \textbf{DISA Library --- Retentive Data Strategy}\\[2pt]
+    CoDeSys GVL RETAIN $\leftrightarrow$ TIA Portal DB RETAIN\\[2pt]
+    FB VAR\_STAT for algorithm state only; critical data in GVL/DB
+};
+
+\end{tikzpicture}
+\end{document}
