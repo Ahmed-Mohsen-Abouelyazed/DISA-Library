@@ -121,7 +121,7 @@ stateDiagram-v2
 
 ## Quick Start
 
-### CoDeSys Library (`src/coodesys/`)
+### CoDeSys Library (`src/CoDeSys/`)
 
 1. Open CoDeSys 3.5 SP22+
 2. File → New Project → Standard Project
@@ -168,7 +168,7 @@ DISA-Library/
 │   ├── settings.json              # VS Code workspace settings
 │   └── extensions.json            # Recommended extensions
 ├── src/
-│   ├── coodesys/                  # CoDeSys 3.5 library (source .st files)
+│   ├── CoDeSys/                  # CoDeSys 3.5 library (source .st files)
 │   │   ├── System/                # GVL_System, GVL_Sequence
 │   │   ├── IO/                    # GVL_IO_Mapping, FC_Input/Output_Mapping
 │   │   ├── Utilities/             # FC_Safety_Logic, FC_FIFO_Push/Pop
